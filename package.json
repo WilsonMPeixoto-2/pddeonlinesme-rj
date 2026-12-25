@@ -131,6 +131,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
+    "workbox-build@7.4.1": {
+      "glob": "14.0.9"
+    },
     "exceljs": {
       "unzipper": "0.12.5",
       "uuid": "11.1.1"
