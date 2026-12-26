@@ -36,6 +36,9 @@ const installmentSchema = z.object({
   paymentInformedCents: z.number(),
   paymentInformedDate: z.string().nullable(),
   paymentOrderDate: z.string().nullable(),
+  releaseDate: z.string().nullable().optional(),
+  sigefPaymentDate: z.string().nullable().optional(),
+  sigefOrderBank: z.string().nullable().optional(),
   account: accountSchema,
   creditEvidence: creditEvidenceSchema,
   breakdown: z.object({
@@ -95,6 +98,12 @@ function stripExercise(value: string): string {
     .trim();
 }
 
+// Official destination labels must retain their year and action identity.
+const EXPLICIT_DESTINATIONS = new Map([
+  ["PDDE DIVERSIDADES - EDUCACAO ESPECIAL", { program: "PDDE EQUIDADE", action: "PDDE Diversidades — Educação Especial" }],
+  ["EDUCACAO CONECTADA (DESTINACAO 2024)", { program: "PDDE QUALIDADE", action: "Educação Conectada (destinação 2024)" }],
+]);
+
 const STANDALONE_QUALITY_ACTIONS = new Map([
   ["EDUCACAO CONECTADA", "Educação Conectada"],
   ["ESCOLA E COMUNIDADE", "Escola e Comunidade"],
@@ -107,6 +116,8 @@ function classifyProgram(programName: string): { program: string; action: string
   const text = normalizedText(raw);
   const standaloneAction = normalizedText(stripExercise(raw));
 
+  const destination = EXPLICIT_DESTINATIONS.get(text);
+  if (destination) return destination;
   if (text.includes("PRIMEIRA INFANCIA")) {
     return { program: "PDDE BÁSICO", action: "PDDE Básico — Primeira Infância" };
   }
@@ -291,6 +302,9 @@ export function mergeEngineSnapshotRepasses(input: {
           valor_programado: installment.programmedCents / 100,
           valor_pago: paid,
           data_pagamento: installment.paymentInformedDate,
+          data_liberacao_pddeinfo: installment.releaseDate,
+          data_pagamento_sigef: installment.sigefPaymentDate,
+          ordem_bancaria_sigef: installment.sigefOrderBank,
           data_ordem_pagamento: installment.paymentOrderDate,
           credito_bancario_confirmado: confirmedBankCreditDate(installment) !== null,
           data_credito_bancario: confirmedBankCreditDate(installment),

@@ -23,6 +23,9 @@ export interface RepasseFinanceiro {
   capital_pago: number | null;
   credito_bancario_confirmado?: boolean;
   data_credito_bancario?: string | null;
+  data_liberacao_pddeinfo?: string | null;
+  data_pagamento_sigef?: string | null;
+  ordem_bancaria_sigef?: string | null;
 }
 
 export interface ContaFinanceira {
@@ -212,6 +215,11 @@ export interface DashboardFinanceiroOverview {
 }
 
 export interface ParcelaFinanceira {
+  creditoBancarioConfirmado?: boolean;
+  dataCreditoBancario?: string | null;
+  dataLiberacaoPddeinfo?: string | null;
+  dataPagamentoSigef?: string | null;
+  ordemBancariaSigef?: string | null;
   id: string;
   parcela: string;
   ordem: number;
@@ -821,6 +829,11 @@ export function groupFinanceiroByProgram(
       valorPago: repasse.valor_pago,
       dataPagamento: repasse.data_pagamento,
       dataOrdemPagamento: repasse.data_ordem_pagamento,
+      creditoBancarioConfirmado: repasse.credito_bancario_confirmado,
+      dataCreditoBancario: repasse.data_credito_bancario,
+      dataLiberacaoPddeinfo: repasse.data_liberacao_pddeinfo,
+      dataPagamentoSigef: repasse.data_pagamento_sigef,
+      ordemBancariaSigef: repasse.ordem_bancaria_sigef,
       contaBancariaId: repasse.conta_bancaria_id,
       custeioProgramado: repasse.custeio_programado,
       capitalProgramado: repasse.capital_programado,

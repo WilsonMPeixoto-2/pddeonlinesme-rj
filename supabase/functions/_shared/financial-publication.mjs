@@ -23,6 +23,12 @@ function stripExercise(value) {
     .trim();
 }
 
+// Official destination labels must retain their year and action identity.
+const EXPLICIT_DESTINATIONS = new Map([
+  ["PDDE DIVERSIDADES - EDUCACAO ESPECIAL", { program: "PDDE EQUIDADE", action: "PDDE Diversidades — Educação Especial" }],
+  ["EDUCACAO CONECTADA (DESTINACAO 2024)", { program: "PDDE QUALIDADE", action: "Educação Conectada (destinação 2024)" }],
+]);
+
 const STANDALONE_QUALITY_ACTIONS = new Map([
   ["EDUCACAO CONECTADA", "Educação Conectada"],
   ["ESCOLA E COMUNIDADE", "Escola e Comunidade"],
@@ -34,6 +40,8 @@ function canonicalAccountProgram(program) {
   const raw = String(program ?? "").trim();
   const text = normalizedText(raw);
   const standaloneAction = normalizedText(stripExercise(raw));
+  const destination = EXPLICIT_DESTINATIONS.get(text);
+  if (destination) return destination.program;
   if (text.includes("EQUIDADE") || standaloneAction === "PDDE SRM") return "PDDE EQUIDADE";
   if (text.includes("QUALIDADE") || STANDALONE_QUALITY_ACTIONS.has(standaloneAction)) return "PDDE QUALIDADE";
   return "PDDE BÁSICO";
@@ -43,6 +51,8 @@ function classifyProgram(programName) {
   const raw = String(programName ?? "").trim();
   const text = normalizedText(raw);
   const standaloneAction = normalizedText(stripExercise(raw));
+  const destination = EXPLICIT_DESTINATIONS.get(text);
+  if (destination) return destination;
   if (text.includes("PRIMEIRA INFANCIA")) return { program: "PDDE BÁSICO", action: "PDDE Básico — Primeira Infância" };
   const qualityAction = STANDALONE_QUALITY_ACTIONS.get(standaloneAction);
   if (qualityAction) return { program: "PDDE QUALIDADE", action: qualityAction };

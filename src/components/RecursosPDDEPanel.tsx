@@ -263,14 +263,20 @@ export function RecursosPDDEPanel({
                           const paymentReported = parcela.valorPago !== null;
                           const paymentDated = Boolean(parcela.dataPagamento);
                           const orderIssued = Boolean(parcela.dataOrdemPagamento);
-                          const statusLabel = paymentDated
+                          const creditConfirmed = parcela.creditoBancarioConfirmado === true;
+                          const creditUnconfirmed = parcela.creditoBancarioConfirmado === false;
+                          const statusLabel = paymentDated && creditUnconfirmed
+                            ? "Pagamento informado pela fonte"
+                            : paymentDated
                             ? "Pagamento identificado"
                             : paymentReported && orderIssued
                               ? "Ordem de pagamento emitida"
                               : paymentReported
                                 ? "Pagamento informado"
                                 : "Programado";
-                          const badgeLabel = paymentDated
+                          const badgeLabel = paymentDated && creditUnconfirmed
+                            ? "Informado"
+                            : paymentDated
                             ? "Pago"
                             : paymentReported && orderIssued
                               ? "Ordem emitida"
@@ -302,16 +308,16 @@ export function RecursosPDDEPanel({
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                                    {paymentReported && !paymentDated ? "Pagamento informado" : "Valor pago"}
+                                    {paymentReported && (!paymentDated || creditUnconfirmed) ? "Pagamento informado" : "Valor pago"}
                                   </p>
                                   <p className="mt-1 text-base font-semibold tabular-nums text-foreground">{formatMoney(parcela.valorPago)}</p>
                                 </div>
                                 <div>
                                   <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                                     <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-                                    Data do pagamento
+                                    {parcela.dataPagamentoSigef !== undefined ? "Pagamento SIGEF" : "Data do pagamento"}
                                   </div>
-                                  <p className="mt-1 text-sm font-medium tabular-nums text-foreground">{formatDate(parcela.dataPagamento)}</p>
+                                  <p className="mt-1 text-sm font-medium tabular-nums text-foreground">{formatDate(parcela.dataPagamentoSigef === undefined ? parcela.dataPagamento : parcela.dataPagamentoSigef)}</p>
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Ordem de pagamento</p>
@@ -319,6 +325,15 @@ export function RecursosPDDEPanel({
                                 </div>
                               </div>
 
+                              {parcela.dataLiberacaoPddeinfo !== undefined && (
+                                <p className="mt-2 text-sm">Liberação PDDEInfo: {formatDate(parcela.dataLiberacaoPddeinfo)}</p>
+                              )}
+                              {parcela.ordemBancariaSigef && (
+                                <p className="mt-1 text-sm">Ordem bancária SIGEF: {parcela.ordemBancariaSigef}</p>
+                              )}
+                              {paymentReported && (creditConfirmed || creditUnconfirmed) && (
+                                <p className="mt-2 text-xs text-muted-foreground">{creditConfirmed ? `Crédito bancário localizado: ${formatDate(parcela.dataCreditoBancario)}` : "Crédito bancário não confirmado."}</p>
+                              )}
                               <div className="mt-4">
                                 <ComponentsBreakdown
                                   custeio={paymentReported ? parcela.custeioPago : parcela.custeioProgramado}
