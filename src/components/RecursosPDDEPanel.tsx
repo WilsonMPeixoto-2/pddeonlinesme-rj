@@ -265,18 +265,14 @@ export function RecursosPDDEPanel({
                           const orderIssued = Boolean(parcela.dataOrdemPagamento);
                           const creditConfirmed = parcela.creditoBancarioConfirmado === true;
                           const creditUnconfirmed = parcela.creditoBancarioConfirmado === false;
-                          const statusLabel = paymentDated && creditUnconfirmed
-                            ? "Pagamento informado pela fonte"
-                            : paymentDated
+                          const statusLabel = paymentDated
                             ? "Pagamento identificado"
                             : paymentReported && orderIssued
                               ? "Ordem de pagamento emitida"
                               : paymentReported
                                 ? "Pagamento informado"
                                 : "Programado";
-                          const badgeLabel = paymentDated && creditUnconfirmed
-                            ? "Informado"
-                            : paymentDated
+                          const badgeLabel = paymentDated
                             ? "Pago"
                             : paymentReported && orderIssued
                               ? "Ordem emitida"
@@ -308,16 +304,16 @@ export function RecursosPDDEPanel({
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                                    {paymentReported && (!paymentDated || creditUnconfirmed) ? "Pagamento informado" : "Valor pago"}
+                                    {paymentReported && !paymentDated ? "Pagamento informado" : "Valor pago"}
                                   </p>
                                   <p className="mt-1 text-base font-semibold tabular-nums text-foreground">{formatMoney(parcela.valorPago)}</p>
                                 </div>
                                 <div>
                                   <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                                     <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
-                                    {parcela.dataPagamentoSigef !== undefined ? "Pagamento SIGEF" : "Data do pagamento"}
+                                    Data do pagamento
                                   </div>
-                                  <p className="mt-1 text-sm font-medium tabular-nums text-foreground">{formatDate(parcela.dataPagamentoSigef === undefined ? parcela.dataPagamento : parcela.dataPagamentoSigef)}</p>
+                                  <p className="mt-1 text-sm font-medium tabular-nums text-foreground">{formatDate(parcela.dataPagamento)}</p>
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">Ordem de pagamento</p>
@@ -327,6 +323,9 @@ export function RecursosPDDEPanel({
 
                               {parcela.dataLiberacaoPddeinfo !== undefined && (
                                 <p className="mt-2 text-sm">Liberação PDDEInfo: {formatDate(parcela.dataLiberacaoPddeinfo)}</p>
+                              )}
+                              {parcela.dataPagamentoSigef !== undefined && (
+                                <p className="mt-1 text-sm">Pagamento SIGEF: {formatDate(parcela.dataPagamentoSigef)}</p>
                               )}
                               {parcela.ordemBancariaSigef && (
                                 <p className="mt-1 text-sm">Ordem bancária SIGEF: {parcela.ordemBancariaSigef}</p>
