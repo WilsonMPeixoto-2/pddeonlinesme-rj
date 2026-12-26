@@ -263,6 +263,8 @@ export function RecursosPDDEPanel({
                           const paymentReported = parcela.valorPago !== null;
                           const paymentDated = Boolean(parcela.dataPagamento);
                           const orderIssued = Boolean(parcela.dataOrdemPagamento);
+                          const creditConfirmed = parcela.creditoBancarioConfirmado === true;
+                          const creditUnconfirmed = parcela.creditoBancarioConfirmado === false;
                           const statusLabel = paymentDated
                             ? "Pagamento identificado"
                             : paymentReported && orderIssued
@@ -319,6 +321,18 @@ export function RecursosPDDEPanel({
                                 </div>
                               </div>
 
+                              {parcela.dataLiberacaoPddeinfo !== undefined && (
+                                <p className="mt-2 text-sm">Liberação PDDEInfo: {formatDate(parcela.dataLiberacaoPddeinfo)}</p>
+                              )}
+                              {parcela.dataPagamentoSigef !== undefined && (
+                                <p className="mt-1 text-sm">Pagamento SIGEF: {formatDate(parcela.dataPagamentoSigef)}</p>
+                              )}
+                              {parcela.ordemBancariaSigef && (
+                                <p className="mt-1 text-sm">Ordem bancária SIGEF: {parcela.ordemBancariaSigef}</p>
+                              )}
+                              {paymentReported && (creditConfirmed || creditUnconfirmed) && (
+                                <p className="mt-2 text-xs text-muted-foreground">{creditConfirmed ? `Crédito bancário localizado: ${formatDate(parcela.dataCreditoBancario)}` : "Crédito bancário não confirmado."}</p>
+                              )}
                               <div className="mt-4">
                                 <ComponentsBreakdown
                                   custeio={paymentReported ? parcela.custeioPago : parcela.custeioProgramado}
