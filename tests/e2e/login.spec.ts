@@ -75,7 +75,7 @@ test("recuperação de senha direciona para a tela de redefinição", async ({ p
   const recoverRequest = await recoverRequestPromise;
 
   const redirectTo = new URL(recoverRequest.url()).searchParams.get("redirect_to");
-  expect(redirectTo).toBe("http://127.0.0.1:4173/redefinir-senha");
+  expect(redirectTo).toBe(new URL("/redefinir-senha", page.url()).href);
 });
 
 test("tela de redefinição rejeita acesso sem sessão de recuperação", async ({ page }) => {
@@ -103,4 +103,20 @@ test("tela de redefinição atualiza a senha com sessão autenticada", async ({ 
 
   expect(updateRequest.postDataJSON()).toMatchObject({ password: "nova-senha-e2e" });
   await page.waitForURL("**/dashboard");
+});
+
+test("rejeita confirmação diferente da nova senha antes de atualizar o usuário", async ({ page }) => {
+  await installSupabaseMock(page);
+  await signInAsTestAdmin(page);
+  await page.goto("/redefinir-senha");
+  let updateRequests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/auth/v1/user") && request.method() === "PUT") updateRequests += 1;
+  });
+  await page.getByLabel("Nova senha", { exact: true }).fill("nova-senha-e2e");
+  await page.getByLabel("Confirmar nova senha", { exact: true }).fill("diferente-e2e");
+  await page.getByRole("button", { name: "Salvar nova senha" }).click();
+  await expect(page.getByText("As senhas não coincidem")).toBeVisible();
+  expect(updateRequests).toBe(0);
+  expect(page.url()).toContain("/redefinir-senha");
 });
