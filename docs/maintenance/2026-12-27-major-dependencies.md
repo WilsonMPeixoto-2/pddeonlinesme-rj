@@ -24,3 +24,9 @@ Node 24.24.0 e npm 11.21.3. Baseline e candidato clean npm ci; ambos com typeche
 - SHA-256 do package-lock.json candidato: ac0c0fc6f69bb5f69dbbbd54452c5819feb35bcdbfbf49c8592caa0ab5078974.
 
 A publicação é verificável separadamente por SHA GitHub e deployment Vercel, não presumida por esta documentação.
+
+## Complemento — patch de resolvers posterior ao #235
+
+A atualização automática #226 avançou durante a primeira rodada para 7.0.27. Na nova consulta ao registro npm, a versão publicada mais recente era **7.0.29**; fixada esta versão para encerrar esta rodada. O `npm diff` de 7.0.26 → 7.0.29 revelou mudanças no módulo comum de resolvers, Joi/io-ts e suporte do peer opcional ata-validator. O projeto usa apenas Zod; peers de Zod e React Hook Form permanecem compatíveis. Lockfile altera exclusivamente o pacote resolvers e seu peer opcional (nenhuma versão transitiva adicional). SHA-256: `8298bdbe2dacc010160c96f38fcf746f00b6072a51a5ca789fe8ed6222214b7a`.
+
+Validação repetida: `npm run validate` com replay do mesmo snapshot (220/220, cobertura idêntica, 178 fórmulas, build de 76 arquivos, bundle 250,1/330 KiB); auditorias geral e produção 0 vulnerabilidades; npm ls íntegro. Chromium passou 19/19 E2E com os dois consumidores Zod, inclusive confirmação de senha divergente. Nova prévia compilada com configuração fictícia: 74 entradas declaradas/72 URLs únicas precacheadas, Web App Manifest idêntico, template 33.487 bytes HTTP 200 online e offline, sem cache de API ou HTML de navegação. Nenhuma alteração de código de negócio, infraestrutura ou dados.
